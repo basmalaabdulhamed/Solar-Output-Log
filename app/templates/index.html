@@ -1,0 +1,45 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solar Output Log</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>
+        <h1>Solar Output Log</h1>
+        <p>Solar Energy Production Monitoring System</p>
+    </header>
+
+    <main>
+        <section class="welcome">
+            <h2>Welcome to Solar Output Log</h2>
+            <p>Monitor and track your solar energy production.</p>
+        </section>
+
+        <section class="summary">
+            <div class="card">
+                <h3>Total Production</h3>
+                <p>0 kWh</p>
+            </div>
+
+            <div class="card">
+                <h3>Average Production</h3>
+                <p>0 kWh</p>
+            </div>
+
+            <div class="card">
+                <h3>Number of Readings</h3>
+                <p>0</p>
+            </div>
+        </section>
+
+        <section class="readings">
+            <h2>Energy Readings</h2>
+            <p>No readings available yet.</p>
+        </section>
+    </main>
+</body>
+</html>
