@@ -4,42 +4,153 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Solar Output Log</title>
+    <title>SolarFlow | Energy Dashboard</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-    <header>
-        <h1>Solar Output Log</h1>
-        <p>Solar Energy Production Monitoring System</p>
-    </header>
 
-    <main>
-        <section class="welcome">
-            <h2>Welcome to Solar Output Log</h2>
-            <p>Monitor and track your solar energy production.</p>
+<div class="dashboard">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">☀</div>
+            <div>
+                <h2>SOLARFLOW</h2>
+                <span>ENERGY INTELLIGENCE</span>
+            </div>
+        </div>
+
+        <p class="menu-label">MENU</p>
+        <nav>
+            <a href="/" class="nav-link active">▦ Dashboard</a>
+            <a href="#readings" class="nav-link">▤ Readings</a>
+            <a href="#analytics" class="nav-link">◷ Analytics</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="system-status">
+                <span class="status-dot"></span>
+                <div>
+                    <strong>System Online</strong>
+                    <small>Monitoring active</small>
+                </div>
+            </div>
+            <p class="sidebar-footer">SOLARFLOW © 2026</p>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <p class="eyebrow">OVERVIEW / DASHBOARD</p>
+                <h1>Good energy, better future.</h1>
+                <p class="subtitle">Monitor your solar production in real time.</p>
+            </div>
+            <div class="date-chip">☀ &nbsp; Solar Energy</div>
+        </header>
+
+        <section class="welcome-banner">
+            <div>
+                <span class="banner-tag">YOUR ENERGY, YOUR IMPACT</span>
+                <h2>Powering a greener future.</h2>
+                <p>Track your production. Understand your impact.</p>
+            </div>
+            <div class="sun-art">☀</div>
         </section>
 
-        <section class="summary">
-            <div class="card">
-                <h3>Total Production</h3>
-                <p>0 kWh</p>
+        <section class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-top">
+                    <span>Total Production</span>
+                    <span class="stat-icon">⚡</span>
+                </div>
+                <h2>0 <small>kWh</small></h2>
+                <p class="stat-note">Total generated energy</p>
             </div>
 
-            <div class="card">
-                <h3>Average Production</h3>
-                <p>0 kWh</p>
+            <div class="stat-card">
+                <div class="stat-top">
+                    <span>Average Production</span>
+                    <span class="stat-icon">↗</span>
+                </div>
+                <h2>0 <small>kWh</small></h2>
+                <p class="stat-note">Average daily output</p>
             </div>
 
-            <div class="card">
-                <h3>Number of Readings</h3>
-                <p>0</p>
+            <div class="stat-card">
+                <div class="stat-top">
+                    <span>Solar Panels</span>
+                    <span class="stat-icon">▦</span>
+                </div>
+                <h2>03 <small>Panels</small></h2>
+                <p class="stat-note">Monitored panels</p>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <span>Best Production</span>
+                    <span class="stat-icon">✦</span>
+                </div>
+                <h2>0 <small>kWh</small></h2>
+                <p class="stat-note">Highest recorded output</p>
             </div>
         </section>
 
-        <section class="readings">
-            <h2>Energy Readings</h2>
-            <p>No readings available yet.</p>
+        <section class="content-grid" id="analytics">
+            <div class="panel chart-panel">
+                <div class="panel-heading">
+                    <div>
+                        <p class="eyebrow">PERFORMANCE</p>
+                        <h3>Energy Overview</h3>
+                    </div>
+                    <span class="period-chip">Weekly View</span>
+                </div>
+
+                <div class="chart-placeholder">
+                    <div class="chart-bars">
+                        <div style="height:35%"><span></span></div>
+                        <div style="height:55%"><span></span></div>
+                        <div style="height:45%"><span></span></div>
+                        <div style="height:75%"><span></span></div>
+                        <div style="height:60%"><span></span></div>
+                        <div class="highlight-bar" style="height:95%"><span></span></div>
+                        <div style="height:65%"><span></span></div>
+                    </div>
+                    <div class="chart-labels">
+                        <span>Mon</span><span>Tue</span><span>Wed</span>
+                        <span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+                    </div>
+                </div>
+                <p class="chart-note">Illustrative chart — readings will be connected later.</p>
+            </div>
+
+            <div class="panel readings-panel" id="readings">
+                <div class="panel-heading">
+                    <div>
+                        <p class="eyebrow">LATEST DATA</p>
+                        <h3>Recent Readings</h3>
+                    </div>
+                    <span class="live-label">● LIVE</span>
+                </div>
+
+                <div class="empty-state">
+                    <div class="empty-icon">☀</div>
+                    <h4>No readings yet</h4>
+                    <p>Your energy records will appear here.</p>
+                </div>
+            </div>
         </section>
+
+        <footer class="page-footer">
+            <span>SolarFlow Energy Monitoring System</span>
+            <span>Powered by clean energy ☀</span>
+        </footer>
+
     </main>
+</div>
+
 </body>
 </html>
+
