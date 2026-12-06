@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% set active_page = "system_health" %}
+
+{% block page_title %}System Health{% endblock %}
+
+{% block header %}
+<header class="topbar">
+    <div>
+        <p class="eyebrow">OPERATIONS / SYSTEM HEALTH</p>
+        <h1>System Health</h1>
+        <p class="subtitle">Monitor application responsiveness, database connectivity, and deployment mode.</p>
+    </div>
+    <div class="date-chip">
+        {% if preview_mode %}Preview / Demo Check{% else %}Live Runtime Check{% endif %}
+    </div>
+</header>
+{% endblock %}
+
+{% block content %}
+
+<!-- Status Overview Cards -->
+<section class="health-grid">
+    <div class="panel health-card">
+        <div class="health-card-top">
+            <span class="monthly-label">Application Status</span>
+            <span class="status-badge {{ app_state }}">{{ app_status }}</span>
+        </div>
+        <p class="health-detail">{{ app_note }}</p>
+    </div>
+
+    <div class="panel health-card">
+        <div class="health-card-top">
+            <span class="monthly-label">Database Status</span>
+            <span class="status-badge {{ db_state }}">{{ db_status }}</span>
+        </div>
+        <p class="health-detail">{{ db_note }}</p>
+    </div>
+
+    <div class="panel health-card">
+        <div class="health-card-top">
+            <span class="monthly-label">Deployment Environment</span>
+            <span class="status-badge {{ 'ok' if deployment_configured else 'neutral' }}">{{ deployment_mode }}</span>
+        </div>
+        <p class="health-detail">
+            {% if deployment_configured %}
+            Configured via <code>DEPLOYMENT_MODE</code> environment variable.
+            {% else %}
+            <code>DEPLOYMENT_MODE</code> is not set (supported: VM, Docker, Kubernetes, Hybrid).
+            {% endif %}
+        </p>
+    </div>
+
+    <div class="panel health-card">
+        <div class="health-card-top">
+            <span class="monthly-label">Last Health Check</span>
+            <span class="status-badge {{ 'preview' if preview_mode else 'ok' }}">
+                {{ "Demo" if preview_mode else "Live" }}
+            </span>
+        </div>
+        <strong class="health-time">{{ checked_at }}</strong>
+        <p class="health-detail">{{ check_source_note }}</p>
+    </div>
+</section>
+
+<!-- Service Status Breakdown -->
+<section class="panel service-panel">
+    <div class="panel-heading">
+        <div>
+            <p class="eyebrow">SERVICE CHECKS</p>
+            <h3>Verified Service Status</h3>
+        </div>
+        <span class="period-chip">/health Endpoint Active</span>
+    </div>
+
+    <div class="service-list">
+        {% for svc in services %}
+        <div class="service-row">
+            <div>
+                <strong>{{ svc.name }}</strong>
+                <small>{{ svc.detail }}</small>
+            </div>
+            <span class="status-badge {{ svc.state }}">{{ svc.status }}</span>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+{% endblock %}

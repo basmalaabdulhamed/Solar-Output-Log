@@ -1,0 +1,266 @@
+{% extends "base.html" %}
+{% set active_page = "readings" %}
+
+{% block page_title %}Readings{% endblock %}
+
+{% block header %}
+<header class="topbar">
+    <div>
+        <p class="eyebrow">RECORDS / READINGS</p>
+        <h1>Solar Readings</h1>
+        <p class="subtitle">Browse historical production records or log a new reading.</p>
+    </div>
+    <div class="date-chip">
+        {% if preview_mode %}Preview Mode (Demo Data){% else %}{{ total_count }} Total Records{% endif %}
+    </div>
+</header>
+{% endblock %}
+
+{% block content %}
+
+{% if saved %}
+<div class="success-banner" role="status">
+    <strong>READING SAVED</strong> —
+    {% if saved_summary %}
+    Recorded <strong>{{ saved_summary.output }} kWh</strong> for <strong>{{ saved_summary.panel }}</strong> on <strong>{{ saved_summary.date }}</strong>.
+    {% else %}
+    New solar reading recorded successfully.
+    {% endif %}
+</div>
+{% elif preview_saved %}
+<div class="success-banner" role="status">
+    <strong>PREVIEW VALIDATED</strong> —
+    {% if saved_summary %}
+    Validated <strong>{{ saved_summary.output }} kWh</strong> for <strong>{{ saved_summary.panel }}</strong> on <strong>{{ saved_summary.date }}</strong> (preview mode does not write to PostgreSQL).
+    {% else %}
+    Form input is valid. Preview mode does not write to PostgreSQL.
+    {% endif %}
+</div>
+{% endif %}
+
+{% if form_errors %}
+<div class="error-banner" role="alert">
+    <strong>PLEASE FIX THE FOLLOWING:</strong>
+    <ul class="error-list">
+        {% for err in form_errors %}
+        <li>{{ err }}</li>
+        {% endfor %}
+    </ul>
+</div>
+{% endif %}
+
+<!-- Add New Reading -->
+<section class="panel form-panel">
+    <div class="panel-heading">
+        <div>
+            <p class="eyebrow">NEW ENTRY</p>
+            <h3>Add New Reading</h3>
+        </div>
+        <span class="period-chip">Read-Only Archive</span>
+    </div>
+
+    <form method="POST" action="/readings" class="reading-form" id="add-reading-form">
+        <div class="form-grid">
+            <label class="form-field">
+                <span>Reading Date <abbr title="Required">*</abbr></span>
+                <input
+                    type="date"
+                    name="reading_date"
+                    value="{{ form_data.get('reading_date', '') }}"
+                    required>
+            </label>
+
+            <label class="form-field">
+                <span>Inverter Name <abbr title="Required">*</abbr></span>
+                <input
+                    type="text"
+                    name="panel_name"
+                    placeholder="e.g. Inverter-A"
+                    value="{{ form_data.get('panel_name', '') }}"
+                    required>
+            </label>
+
+            <label class="form-field">
+                <span>Output (kWh) <abbr title="Required">*</abbr></span>
+                <input
+                    type="number"
+                    name="output_kwh"
+                    step="any"
+                    min="0"
+                    placeholder="e.g. 24.50"
+                    value="{{ form_data.get('output_kwh', '') }}"
+                    required>
+            </label>
+
+            <label class="form-field">
+                <span>Ambient Temp (°C)</span>
+                <input
+                    type="number"
+                    name="ambient_temp"
+                    step="any"
+                    placeholder="Optional"
+                    value="{{ form_data.get('ambient_temp', '') }}">
+            </label>
+
+            <label class="form-field">
+                <span>Module Temp (°C)</span>
+                <input
+                    type="number"
+                    name="module_temp"
+                    step="any"
+                    placeholder="Optional"
+                    value="{{ form_data.get('module_temp', '') }}">
+            </label>
+
+            <label class="form-field">
+                <span>Avg Irradiation</span>
+                <input
+                    type="number"
+                    name="avg_irradiation"
+                    step="any"
+                    placeholder="Optional"
+                    value="{{ form_data.get('avg_irradiation', '') }}">
+            </label>
+
+            <label class="form-field">
+                <span>Max Irradiation</span>
+                <input
+                    type="number"
+                    name="max_irradiation"
+                    step="any"
+                    placeholder="Optional"
+                    value="{{ form_data.get('max_irradiation', '') }}">
+            </label>
+
+            <label class="form-field form-field-wide">
+                <span>Note</span>
+                <input
+                    type="text"
+                    name="note"
+                    maxlength="255"
+                    placeholder="Optional observation or maintenance note"
+                    value="{{ form_data.get('note', '') }}">
+            </label>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn-primary" id="save-reading-btn">Save Reading</button>
+        </div>
+    </form>
+</section>
+
+<!-- Filters & Readings Table -->
+<section class="panel readings-full-panel">
+    <div class="panel-heading">
+        <div>
+            <p class="eyebrow">PRODUCTION LOG</p>
+            <h3>All Readings</h3>
+        </div>
+        <span class="live-label">{{ "● PREVIEW" if preview_mode else "● READ-ONLY" }}</span>
+    </div>
+
+    <form method="GET" action="/readings" class="filter-bar">
+        <label class="form-field">
+            <span>Inverter</span>
+            <select name="panel_name">
+                <option value="">All Inverters</option>
+                {% for inv in inverters %}
+                <option value="{{ inv }}"{% if filters.panel_name == inv %} selected{% endif %}>{{ inv }}</option>
+                {% endfor %}
+            </select>
+        </label>
+
+        <label class="form-field">
+            <span>From Date</span>
+            <input type="date" name="start_date" value="{{ filters.start_date }}">
+        </label>
+
+        <label class="form-field">
+            <span>To Date</span>
+            <input type="date" name="end_date" value="{{ filters.end_date }}">
+        </label>
+
+        <div class="filter-actions">
+            <button type="submit" class="btn-secondary">Apply Filters</button>
+            <a href="{{ url_for('readings') }}" class="btn-ghost">Reset</a>
+        </div>
+    </form>
+
+    {% if filter_warning %}
+    <p class="filter-warning">{{ filter_warning }}</p>
+    {% endif %}
+
+    {% if readings %}
+    <p class="mobile-scroll-hint">Swipe table horizontally to view all columns →</p>
+    <div class="readings-table-wrap">
+        <table class="readings-table readings-table-full">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Inverter</th>
+                    <th class="text-right">Output</th>
+                    <th class="text-right">Ambient</th>
+                    <th class="text-right">Module</th>
+                    <th class="text-right">Avg Irrad.</th>
+                    <th class="text-right">Max Irrad.</th>
+                    <th>Note</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in readings %}
+                <tr>
+                    <td class="reading-date">{{ r[0].strftime('%Y-%m-%d') }}</td>
+                    <td class="reading-inverter">{{ r[1] }}</td>
+                    <td class="reading-output">{{ "%.2f"|format(r[2]|float) }} <small>kWh</small></td>
+                    <td class="reading-num">{{ "%.1f"|format(r[4]|float) if r[4] is not none else "—" }}</td>
+                    <td class="reading-num">{{ "%.1f"|format(r[5]|float) if r[5] is not none else "—" }}</td>
+                    <td class="reading-num">{{ "%.2f"|format(r[6]|float) if r[6] is not none else "—" }}</td>
+                    <td class="reading-num">{{ "%.2f"|format(r[7]|float) if r[7] is not none else "—" }}</td>
+                    <td class="reading-note">{{ r[3] if r[3] else "—" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if total_pages > 1 %}
+    <nav class="pagination" aria-label="Readings pagination">
+        {% if page > 1 %}
+        <a class="page-link" href="{{ url_for('readings', page=page-1, panel_name=filters.panel_name or None, start_date=filters.start_date or None, end_date=filters.end_date or None) }}">← Previous</a>
+        {% else %}
+        <span class="page-link disabled">← Previous</span>
+        {% endif %}
+
+        <span class="page-info">Page {{ page }} of {{ total_pages }} ({{ total_count }} records)</span>
+
+        {% if page < total_pages %}
+        <a class="page-link" href="{{ url_for('readings', page=page+1, panel_name=filters.panel_name or None, start_date=filters.start_date or None, end_date=filters.end_date or None) }}">Next →</a>
+        {% else %}
+        <span class="page-link disabled">Next →</span>
+        {% endif %}
+    </nav>
+    {% endif %}
+
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-icon">☀</div>
+        <h4>No matching readings</h4>
+        <p>Try clearing your filters or add a new reading above.</p>
+    </div>
+    {% endif %}
+</section>
+
+<script>
+(function () {
+    var form = document.getElementById("add-reading-form");
+    var btn = document.getElementById("save-reading-btn");
+    if (!form || !btn) return;
+    form.addEventListener("submit", function () {
+        if (form.checkValidity && !form.checkValidity()) return;
+        btn.disabled = true;
+        btn.textContent = "Saving...";
+    });
+})();
+</script>
+
+{% endblock %}

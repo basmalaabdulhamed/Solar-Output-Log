@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solar Tech | {% block page_title %}Dashboard{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<div class="dashboard">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <img
+                src="{{ url_for('static', filename='solar-tech-logo.jpg') }}"
+                alt="Solar Tech Logo"
+                class="brand-logo">
+            <div class="brand-text">
+                <h2>SOLAR TECH</h2>
+                <span>ENERGY INTELLIGENCE</span>
+            </div>
+        </div>
+
+        <p class="menu-label">MENU</p>
+        <nav>
+            <a href="/" class="nav-link{% if active_page == 'dashboard' %} active{% endif %}">▦ Dashboard</a>
+            <a href="/readings" class="nav-link{% if active_page == 'readings' %} active{% endif %}">▤ Readings</a>
+            <a href="/analytics" class="nav-link{% if active_page == 'analytics' %} active{% endif %}">◷ Analytics</a>
+            <a href="/system-health" class="nav-link{% if active_page == 'system_health' %} active{% endif %}">✚ System Health</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="system-status">
+                <span class="status-dot{% if db_error %} offline{% endif %}"></span>
+                <div>
+                    <strong>
+                        {% if preview_mode %}Preview Mode{% elif db_error %}Database Offline{% else %}System Online{% endif %}
+                    </strong>
+                    <small>
+                        {% if preview_mode %}Sample demo data{% elif db_error %}Connection unavailable{% else %}Monitoring active{% endif %}
+                    </small>
+                </div>
+            </div>
+            <p class="sidebar-footer">SOLAR TECH © 2026</p>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <div class="mobile-brand">
+            <img
+                src="{{ url_for('static', filename='solar-tech-logo.jpg') }}"
+                alt="Solar Tech Logo"
+                class="mobile-brand-logo">
+            <div class="brand-text">
+                <h2>SOLAR TECH</h2>
+                <span>ENERGY INTELLIGENCE</span>
+            </div>
+        </div>
+
+        <nav class="mobile-nav" aria-label="Mobile navigation">
+            <a href="/" class="mobile-nav-link{% if active_page == 'dashboard' %} active{% endif %}">Dashboard</a>
+            <a href="/readings" class="mobile-nav-link{% if active_page == 'readings' %} active{% endif %}">Readings</a>
+            <a href="/analytics" class="mobile-nav-link{% if active_page == 'analytics' %} active{% endif %}">Analytics</a>
+            <a href="/system-health" class="mobile-nav-link{% if active_page == 'system_health' %} active{% endif %}">System Health</a>
+        </nav>
+
+        {% block header %}{% endblock %}
+
+        {% if preview_mode %}
+        <div class="preview-banner" role="status">
+            <strong>PREVIEW MODE</strong> — Displaying sample demo data. PostgreSQL is not connected.
+        </div>
+        {% elif db_error %}
+        <div class="error-banner" role="alert">
+            <strong>DATABASE UNAVAILABLE</strong> — {{ db_error }}
+        </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+
+        <footer class="page-footer">
+            <span>Solar Tech Energy Monitoring System</span>
+            <span>Powered by clean energy ☀</span>
+        </footer>
+
+    </main>
+</div>
+
+</body>
+</html>

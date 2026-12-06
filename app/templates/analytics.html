@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+{% set active_page = "analytics" %}
+
+{% block page_title %}Analytics{% endblock %}
+
+{% block header %}
+<header class="topbar">
+    <div>
+        <p class="eyebrow">PERFORMANCE / ANALYTICS</p>
+        <h1>Production Analytics</h1>
+        <p class="subtitle">Compare inverter output, monthly trends, and daily performance.</p>
+    </div>
+    <div class="date-chip">
+        {% if preview_mode %}Preview Mode (Demo Data){% else %}{{ daily_summary.day_count if daily_summary else 0 }} Active Days{% endif %}
+    </div>
+</header>
+{% endblock %}
+
+{% block content %}
+
+<!-- Date Range Filter -->
+<section class="panel analytics-filter-panel">
+    <div class="panel-heading">
+        <div>
+            <p class="eyebrow">TIMEFRAME</p>
+            <h3>Filter Date Range</h3>
+        </div>
+        <span class="period-chip">
+            {% if filters.start_date or filters.end_date %}
+                {{ filters.start_date if filters.start_date else "Start" }} → {{ filters.end_date if filters.end_date else "Latest" }}
+            {% else %}
+                All Available Dates
+            {% endif %}
+        </span>
+    </div>
+
+    <form method="GET" action="/analytics" class="analytics-filter-bar">
+        <label class="form-field">
+            <span>From Date</span>
+            <input type="date" name="start_date" value="{{ filters.start_date }}">
+        </label>
+
+        <label class="form-field">
+            <span>To Date</span>
+            <input type="date" name="end_date" value="{{ filters.end_date }}">
+        </label>
+
+        <div class="filter-actions">
+            <button type="submit" class="btn-secondary">Apply Range</button>
+            <a href="{{ url_for('analytics') }}" class="btn-ghost">Reset</a>
+        </div>
+    </form>
+
+    {% if filter_warning %}
+    <p class="filter-warning">{{ filter_warning }}</p>
+    {% endif %}
+</section>
+
+{% if daily_summary %}
+
+<!-- Daily Performance -->
+<section class="panel monthly-summary">
+    <div class="panel-heading">
+        <div>
+            <p class="eyebrow">DAILY PERFORMANCE</p>
+            <h3>Daily Output Highlights</h3>
+        </div>
+        <span class="period-chip">{{ daily_summary.day_count }} Days Aggregated</span>
+    </div>
+
+    <div class="monthly-grid">
+        <div class="monthly-metric">
+            <span class="monthly-label">Best Production Day</span>
+            <strong>{{ "%.2f"|format(daily_summary.best_output|float) }} <small>kWh</small></strong>
+            <span class="monthly-note">{{ daily_summary.best_day }}</span>
+        </div>
+
+        <div class="monthly-metric">
+            <span class="monthly-label">Lowest Production Day</span>
+            <strong>{{ "%.2f"|format(daily_summary.lowest_output|float) }} <small>kWh</small></strong>
+            <span class="monthly-note">{{ daily_summary.lowest_day }}</span>
+        </div>
+
+        <div class="monthly-metric">
+            <span class="monthly-label">Average Daily Output</span>
+            <strong>{{ "%.2f"|format(daily_summary.average|float) }} <small>kWh</small></strong>
+            <span class="monthly-note">Across all inverters per day</span>
+        </div>
+    </div>
+</section>
+
+<!-- Monthly Production & Insights -->
+<section class="content-grid analytics-grid">
+
+    <div class="panel chart-panel">
+        <div class="panel-heading">
+            <div>
+                <p class="eyebrow">MONTHLY TREND</p>
+                <h3>Monthly Production</h3>
+            </div>
+            <span class="period-chip">{{ monthly_chart|length }} {{ "Month" if monthly_chart|length == 1 else "Months" }}</span>
+        </div>
+
+        {% if monthly_chart %}
+        <div class="chart-placeholder">
+            <div class="chart-columns">
+                {% for item in monthly_chart %}
+                <div class="chart-col" title="{{ item.label }}: {{ '%.2f'|format(item.value|float) }} kWh">
+                    <span class="bar-value">{{ "%.1f"|format(item.value|float) }}</span>
+                    <div class="bar-track">
+                        <div
+                            class="bar-fill{% if loop.last %} highlight-bar{% endif %}"
+                            style="height: {{ item.height }}%;">
+                        </div>
+                    </div>
+                    <span class="bar-day">{{ item.label }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        <p class="chart-note">Total monthly solar energy production in kWh.</p>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">☀</div>
+            <h4>No monthly data</h4>
+            <p>No monthly totals found for the selected range.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="panel insights-panel">
+        <div class="panel-heading">
+            <div>
+                <p class="eyebrow">SUMMARY</p>
+                <h3>Key Insights</h3>
+            </div>
+            <span class="live-label">{{ "● PREVIEW" if preview_mode else "● VERIFIED" }}</span>
+        </div>
+
+        {% if insights %}
+        <ul class="insights-list">
+            {% for insight in insights %}
+            <li class="insight-item">{{ insight }}</li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <div class="empty-state monthly-empty">
+            <h4>Insufficient comparison data</h4>
+            <p>Additional days or inverters are needed to summarize trends.</p>
+        </div>
+        {% endif %}
+    </div>
+
+</section>
+
+<!-- Inverter Performance -->
+<section class="panel inverter-panel">
+    <div class="panel-heading">
+        <div>
+            <p class="eyebrow">INVERTER BREAKDOWN</p>
+            <h3>Inverter Performance</h3>
+        </div>
+        <span class="period-chip">{{ inverter_stats|length }} {{ "Inverter" if inverter_stats|length == 1 else "Inverters" }}</span>
+    </div>
+
+    {% if inverter_stats %}
+    <div class="readings-table-wrap">
+        <table class="readings-table">
+            <thead>
+                <tr>
+                    <th>Inverter</th>
+                    <th class="text-right">Readings</th>
+                    <th class="text-right">Avg Daily</th>
+                    <th class="text-right">Total Output</th>
+                    <th>Share</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for inv in inverter_stats %}
+                <tr>
+                    <td class="reading-inverter">{{ inv.panel_name }}</td>
+                    <td class="reading-num">{{ inv.reading_count }}</td>
+                    <td class="reading-num">{{ "%.2f"|format(inv.avg_daily|float) }} <small>kWh</small></td>
+                    <td class="reading-output">{{ "%.2f"|format(inv.total_output|float) }} <small>kWh</small></td>
+                    <td class="share-cell">
+                        <div class="share-wrap">
+                            <div class="share-track">
+                                <div class="share-fill" style="width: {{ inv.share_pct }}%;"></div>
+                            </div>
+                            <span class="share-label">{{ "%.1f"|format(inv.share_pct) }}%</span>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+</section>
+
+{% else %}
+
+<section class="panel">
+    <div class="empty-state">
+        <div class="empty-icon">☀</div>
+        <h4>No readings match this date range</h4>
+        <p>Try widening or resetting the date filter to view analytics.</p>
+    </div>
+</section>
+
+{% endif %}
+
+{% endblock %}
