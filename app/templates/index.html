@@ -46,7 +46,7 @@
             <div>
                 <p class="eyebrow">OVERVIEW / DASHBOARD</p>
                 <h1>Good energy, better future.</h1>
-                <p class="subtitle">Monitor your solar production in real time.</p>
+                <p class="subtitle">Monitor your solar production.</p>
             </div>
             <div class="date-chip">☀ &nbsp; Solar Energy</div>
         </header>
@@ -60,13 +60,15 @@
             <div class="sun-art">☀</div>
         </section>
 
+        <!-- Dynamic Statistics -->
         <section class="stats-grid">
+
             <div class="stat-card">
                 <div class="stat-top">
                     <span>Total Production</span>
                     <span class="stat-icon">⚡</span>
                 </div>
-                <h2>0 <small>kWh</small></h2>
+                <h2>{{ "%.2f"|format(total|float) }} <small>kWh</small></h2>
                 <p class="stat-note">Total generated energy</p>
             </div>
 
@@ -75,17 +77,17 @@
                     <span>Average Production</span>
                     <span class="stat-icon">↗</span>
                 </div>
-                <h2>0 <small>kWh</small></h2>
+                <h2>{{ "%.2f"|format(average|float) }} <small>kWh</small></h2>
                 <p class="stat-note">Average daily output</p>
             </div>
 
             <div class="stat-card">
                 <div class="stat-top">
-                    <span>Solar Panels</span>
+                    <span>Inverters</span>
                     <span class="stat-icon">▦</span>
                 </div>
-                <h2>03 <small>Panels</small></h2>
-                <p class="stat-note">Monitored panels</p>
+                <h2>{{ inverter_count }} <small>Units</small></h2>
+                <p class="stat-note">Monitored inverters</p>
             </div>
 
             <div class="stat-card">
@@ -93,40 +95,53 @@
                     <span>Best Production</span>
                     <span class="stat-icon">✦</span>
                 </div>
-                <h2>0 <small>kWh</small></h2>
-                <p class="stat-note">Highest recorded output</p>
+                <h2>{{ "%.2f"|format(best|float) }} <small>kWh</small></h2>
+                <p class="stat-note">Highest daily production</p>
             </div>
+
         </section>
 
+        <!-- Dynamic Energy Chart -->
         <section class="content-grid" id="analytics">
+
             <div class="panel chart-panel">
                 <div class="panel-heading">
                     <div>
                         <p class="eyebrow">PERFORMANCE</p>
                         <h3>Energy Overview</h3>
                     </div>
-                    <span class="period-chip">Weekly View</span>
+                    <span class="period-chip">Last 7 Days</span>
                 </div>
 
                 <div class="chart-placeholder">
+
                     <div class="chart-bars">
-                        <div style="height:35%"><span></span></div>
-                        <div style="height:55%"><span></span></div>
-                        <div style="height:45%"><span></span></div>
-                        <div style="height:75%"><span></span></div>
-                        <div style="height:60%"><span></span></div>
-                        <div class="highlight-bar" style="height:95%"><span></span></div>
-                        <div style="height:65%"><span></span></div>
+                        {% for item in chart_data %}
+                        <div
+                            class="{% if loop.last %}highlight-bar{% endif %}"
+                            style="height: {{ item.height }}%;"
+                            title="{{ item.value|round(2) }} kWh">
+                            <span></span>
+                        </div>
+                        {% endfor %}
                     </div>
+
                     <div class="chart-labels">
-                        <span>Mon</span><span>Tue</span><span>Wed</span>
-                        <span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+                        {% for item in chart_data %}
+                        <span>{{ item.day }}</span>
+                        {% endfor %}
                     </div>
+
                 </div>
-                <p class="chart-note">Illustrative chart — readings will be connected later.</p>
+
+                <p class="chart-note">
+                    Daily solar energy production in kWh.
+                </p>
             </div>
 
+            <!-- Recent Readings -->
             <div class="panel readings-panel" id="readings">
+
                 <div class="panel-heading">
                     <div>
                         <p class="eyebrow">LATEST DATA</p>
@@ -135,12 +150,39 @@
                     <span class="live-label">● LIVE</span>
                 </div>
 
+                {% if recent_readings %}
+
+                <div class="recent-list">
+
+                    {% for reading in recent_readings %}
+
+                    <div class="reading-item">
+                        <div>
+                            <strong>{{ reading[1] }}</strong>
+                            <small>{{ reading[0].strftime('%Y-%m-%d') }}</small>
+                        </div>
+
+                        <span class="reading-value">
+                            {{ "%.2f"|format(reading[2]|float) }} kWh
+                        </span>
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+                {% else %}
+
                 <div class="empty-state">
                     <div class="empty-icon">☀</div>
                     <h4>No readings yet</h4>
                     <p>Your energy records will appear here.</p>
                 </div>
+
+                {% endif %}
+
             </div>
+
         </section>
 
         <footer class="page-footer">
@@ -153,4 +195,3 @@
 
 </body>
 </html>
-
