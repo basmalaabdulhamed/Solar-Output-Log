@@ -2,5 +2,5 @@
 __pycache__/
 *.pyc
 .env
-
+solar_plant1_daily_ready.csv
 
