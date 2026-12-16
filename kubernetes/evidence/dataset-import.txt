@@ -1,0 +1,14 @@
+ count 
+-------
+   748
+(1 row)
+
+ id | reading_date |   panel_name    | output_kwh 
+----+--------------+-----------------+------------
+  1 | 2020-05-15   | 1BY6WEcLGh8j5v7 |      5.754
+  2 | 2020-05-15   | 1IF53ai7Xc0U56Y |          0
+  3 | 2020-05-15   | 3PZuoBAID5Wc2HD |          0
+  4 | 2020-05-15   | 7JYdWkrLSPkdwr4 |          0
+  5 | 2020-05-15   | McdE0feGgRqW7Ca |      6.471
+(5 rows)
+

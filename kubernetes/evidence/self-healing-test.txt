@@ -1,0 +1,16 @@
+BEFORE POD DELETION
+NAME                         READY   STATUS    RESTARTS   AGE
+solar-app-85b794fd88-dtzrl   1/1     Running   0          2m42s
+solar-app-85b794fd88-lfzcg   1/1     Running   0          7m21s
+solar-app-85b794fd88-s2ghp   1/1     Running   0          7m10s
+solar-app-85b794fd88-t6bhs   1/1     Running   0          2m42s
+pod "solar-app-85b794fd88-dtzrl" deleted from default namespace
+AFTER AUTOMATIC RECOVERY
+NAME                         READY   STATUS    RESTARTS   AGE
+solar-app-85b794fd88-lfzcg   1/1     Running   0          8m13s
+solar-app-85b794fd88-s2ghp   1/1     Running   0          8m2s
+solar-app-85b794fd88-stxsl   1/1     Running   0          47s
+solar-app-85b794fd88-t6bhs   1/1     Running   0          3m34s
+NAME        READY   UP-TO-DATE   AVAILABLE   AGE
+solar-app   4/4     4            4           41m
+{"database":"connected","status":"healthy"}

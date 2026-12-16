@@ -1,0 +1,15 @@
+                                          Table "public.readings"
+          Column           |       Type       | Collation | Nullable |               Default                
+---------------------------+------------------+-----------+----------+--------------------------------------
+ id                        | integer          |           | not null | nextval('readings_id_seq'::regclass)
+ reading_date              | date             |           | not null | 
+ panel_name                | text             |           | not null | 
+ output_kwh                | double precision |           | not null | 
+ ambient_temperature_avg_c | double precision |           |          | 
+ module_temperature_avg_c  | double precision |           |          | 
+ irradiation_avg           | double precision |           |          | 
+ irradiation_max           | double precision |           |          | 
+ note                      | text             |           |          | 
+Indexes:
+    "readings_pkey" PRIMARY KEY, btree (id)
+

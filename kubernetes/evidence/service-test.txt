@@ -1,0 +1,6 @@
+NAME            TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)          AGE
+kubernetes      ClusterIP   10.96.0.1      <none>        443/TCP          5d
+solar-service   NodePort    10.98.153.72   <none>        8000:30080/TCP   2m17s
+NAME                  ADDRESSTYPE   PORTS   ENDPOINTS               AGE
+solar-service-srmr5   IPv4          8000    10.244.0.4,10.244.0.3   2m21s
+HTTP Status: 200

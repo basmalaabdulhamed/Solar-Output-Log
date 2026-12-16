@@ -1,0 +1,10 @@
+ id  | reading_date | panel_name | output_kwh | ambient_temperature_avg_c | module_temperature_avg_c | irradiation_avg | irradiation_max |         note          
+-----+--------------+------------+------------+---------------------------+--------------------------+-----------------+-----------------+-----------------------
+ 749 | 2020-06-18   | K8S-TEST   |       15.5 |                        27 |                       32 |             0.2 |             0.9 | Kubernetes write test
+(1 row)
+
+ count 
+-------
+   748
+(1 row)
+

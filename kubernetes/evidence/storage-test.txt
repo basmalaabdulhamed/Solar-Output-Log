@@ -1,0 +1,4 @@
+NAME           STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+postgres-pvc   Bound    pvc-95c3e551-4de9-49bc-b42f-5b921ae09103   2Gi        RWO            standard       <unset>                 57s
+NAME                                       CAPACITY   ACCESS MODES   RECLAIM POLICY   STATUS   CLAIM                  STORAGECLASS   VOLUMEATTRIBUTESCLASS   REASON   AGE
+pvc-95c3e551-4de9-49bc-b42f-5b921ae09103   2Gi        RWO            Delete           Bound    default/postgres-pvc   standard       <unset>                          63s

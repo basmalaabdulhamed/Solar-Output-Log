@@ -1,0 +1,5 @@
+NAME        READY   UP-TO-DATE   AVAILABLE   AGE
+solar-app   2/2     2            2           3m53s
+NAME                        READY   STATUS    RESTARTS   AGE
+solar-app-dcdf48f95-52kdn   1/1     Running   0          3m56s
+solar-app-dcdf48f95-5n2qq   1/1     Running   0          3m56s

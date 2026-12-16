@@ -1,0 +1,5 @@
+NAME                         READY   STATUS    RESTARTS   AGE
+postgres-856fb7596d-889tk    1/1     Running   0          18m
+solar-app-85b794fd88-lfzcg   1/1     Running   0          2m39s
+solar-app-85b794fd88-s2ghp   1/1     Running   0          2m28s
+{"database":"connected","status":"healthy"}

@@ -1,0 +1,11 @@
+NAMESPACE     NAME                               READY   STATUS    RESTARTS        AGE
+default       solar-app-dcdf48f95-52kdn          1/1     Running   0               3m48s
+default       solar-app-dcdf48f95-5n2qq          1/1     Running   0               3m48s
+kube-system   coredns-559f6c778d-w96h5           1/1     Running   1 (10m ago)     5d
+kube-system   etcd-minikube                      1/1     Running   1 (10m ago)     5d
+kube-system   kindnet-4ljd2                      1/1     Running   1 (10m ago)     5d
+kube-system   kube-apiserver-minikube            1/1     Running   1 (10m ago)     5d
+kube-system   kube-controller-manager-minikube   1/1     Running   1 (10m ago)     5d
+kube-system   kube-proxy-x6rhp                   1/1     Running   1 (10m ago)     5d
+kube-system   kube-scheduler-minikube            1/1     Running   1 (10m ago)     5d
+kube-system   storage-provisioner                1/1     Running   2 (9m43s ago)   5d

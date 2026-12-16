@@ -1,0 +1,14 @@
+BEFORE SCALING
+NAME        READY   UP-TO-DATE   AVAILABLE   AGE
+solar-app   2/2     2            2           38m
+NAME                         READY   STATUS    RESTARTS   AGE
+solar-app-85b794fd88-lfzcg   1/1     Running   0          4m34s
+solar-app-85b794fd88-s2ghp   1/1     Running   0          4m23s
+AFTER SCALING
+NAME        READY   UP-TO-DATE   AVAILABLE   AGE
+solar-app   4/4     4            4           39m
+NAME                         READY   STATUS    RESTARTS   AGE
+solar-app-85b794fd88-dtzrl   1/1     Running   0          101s
+solar-app-85b794fd88-lfzcg   1/1     Running   0          6m20s
+solar-app-85b794fd88-s2ghp   1/1     Running   0          6m9s
+solar-app-85b794fd88-t6bhs   1/1     Running   0          101s
