@@ -1,0 +1,12 @@
+NAME        READY   UP-TO-DATE   AVAILABLE   AGE
+postgres    1/1     1            1           2m56s
+solar-app   2/2     2            2           21m
+NAME                        READY   STATUS    RESTARTS   AGE
+postgres-856fb7596d-889tk   1/1     Running   0          3m2s
+solar-app-dcdf48f95-52kdn   1/1     Running   0          21m
+solar-app-dcdf48f95-5n2qq   1/1     Running   0          21m
+NAME               TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)          AGE
+kubernetes         ClusterIP   10.96.0.1        <none>        443/TCP          5d
+postgres-service   ClusterIP   10.108.113.208   <none>        5432/TCP         36s
+solar-service      NodePort    10.98.153.72     <none>        8000:30080/TCP   15m
+/var/run/postgresql:5432 - accepting connections
