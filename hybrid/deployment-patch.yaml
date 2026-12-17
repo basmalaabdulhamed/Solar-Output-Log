@@ -1,0 +1,20 @@
+spec:
+  template:
+    spec:
+      containers:
+        - name: solar-app
+          env:
+            - name: DEPLOYMENT_MODE
+              value: Hybrid
+            - name: DB_HOST
+              value: null
+              valueFrom:
+                configMapKeyRef:
+                  name: hybrid-db
+                  key: DB_HOST
+            - name: DB_PORT
+              value: null
+              valueFrom:
+                configMapKeyRef:
+                  name: hybrid-db
+                  key: DB_PORT
