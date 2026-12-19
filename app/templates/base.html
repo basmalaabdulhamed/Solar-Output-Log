@@ -27,11 +27,30 @@
         <nav>
             <a href="/" class="nav-link{% if active_page == 'dashboard' %} active{% endif %}">▦ Dashboard</a>
             <a href="/readings" class="nav-link{% if active_page == 'readings' %} active{% endif %}">▤ Readings</a>
+            <a href="/admin/plants" class="nav-link{% if active_page == 'admin_plants' %} active{% endif %}">✦ Plants</a>
+            <a href="/admin/regions" class="nav-link{% if active_page == 'admin_regions' %} active{% endif %}">◈ Regions</a>
+            {% if current_user and current_user.role == 'admin' %}
+            <p class="menu-label menu-label-sub">ADMIN</p>
+            <a href="/admin/users" class="nav-link{% if active_page == 'admin_users' %} active{% endif %}">⚑ Users</a>
             <a href="/analytics" class="nav-link{% if active_page == 'analytics' %} active{% endif %}">◷ Analytics</a>
             <a href="/system-health" class="nav-link{% if active_page == 'system_health' %} active{% endif %}">✚ System Health</a>
+            {% endif %}
         </nav>
 
         <div class="sidebar-bottom">
+            {% if current_user %}
+            <div class="user-card">
+                <div class="user-meta">
+                    <strong>{{ current_user.username }}</strong>
+                    <span class="role-badge">{{ current_user.role|upper }}</span>
+                </div>
+                <form method="POST" action="{{ url_for('logout') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="logout-btn">Sign Out</button>
+                </form>
+            </div>
+            {% endif %}
+
             <div class="system-status">
                 <span class="status-dot{% if db_error %} offline{% endif %}"></span>
                 <div>
@@ -63,8 +82,19 @@
         <nav class="mobile-nav" aria-label="Mobile navigation">
             <a href="/" class="mobile-nav-link{% if active_page == 'dashboard' %} active{% endif %}">Dashboard</a>
             <a href="/readings" class="mobile-nav-link{% if active_page == 'readings' %} active{% endif %}">Readings</a>
+            <a href="/admin/plants" class="mobile-nav-link{% if active_page == 'admin_plants' %} active{% endif %}">Plants</a>
+            <a href="/admin/regions" class="mobile-nav-link{% if active_page == 'admin_regions' %} active{% endif %}">Regions</a>
+            {% if current_user and current_user.role == 'admin' %}
+            <a href="/admin/users" class="mobile-nav-link{% if active_page == 'admin_users' %} active{% endif %}">Users</a>
             <a href="/analytics" class="mobile-nav-link{% if active_page == 'analytics' %} active{% endif %}">Analytics</a>
             <a href="/system-health" class="mobile-nav-link{% if active_page == 'system_health' %} active{% endif %}">System Health</a>
+            {% endif %}
+            {% if current_user %}
+            <form method="POST" action="{{ url_for('logout') }}" class="mobile-logout-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="mobile-nav-link mobile-logout-btn">Sign Out ({{ current_user.username }})</button>
+            </form>
+            {% endif %}
         </nav>
 
         {% block header %}{% endblock %}

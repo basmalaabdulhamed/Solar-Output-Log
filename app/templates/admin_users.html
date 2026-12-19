@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% set active_page = "admin_users" %}
+
+{% block page_title %}Manage Users{% endblock %}
+
+{% block header %}
+<header class="topbar">
+    <div>
+        <p class="eyebrow">ADMINISTRATION / USERS</p>
+        <h1>User Management</h1>
+        <p class="subtitle">Create user accounts, assign roles, and manage account status.</p>
+    </div>
+    <div class="date-chip">{{ users|length }} {{ "Account" if users|length == 1 else "Accounts" }}</div>
+</header>
+{% endblock %}
+
+{% block content %}
+
+{% if success_message %}
+<div class="success-banner" role="status">
+    <strong>SUCCESS</strong> — {{ success_message }}
+</div>
+{% endif %}
+
+{% if form_errors %}
+<div class="error-banner" role="alert">
+    <strong>PLEASE FIX THE FOLLOWING:</strong>
+    <ul class="error-list">
+        {% for err in form_errors %}
+        <li>{{ err }}</li>
+        {% endfor %}
+    </ul>
+</div>
+{% endif %}
+
+<!-- Create User Form -->
+<section class="panel form-panel">
+    <div class="panel-heading">
+        <div>
+            <p class="eyebrow">NEW ACCOUNT</p>
+            <h3>Create User</h3>
+        </div>
+        <span class="period-chip">Admin Only</span>
+    </div>
+
+    <form method="POST" action="{{ url_for('admin_users') }}" class="reading-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="form-grid">
+            <label class="form-field">
+                <span>Username <abbr title="Required">*</abbr></span>
+                <input
+                    type="text"
+                    name="username"
+                    maxlength="80"
+                    placeholder="e.g. operator1"
+                    value="{{ form_data.get('username', '') }}"
+                    required>
+            </label>
+
+            <label class="form-field">
+                <span>Password (min 8 chars) <abbr title="Required">*</abbr></span>
+                <input
+                    type="password"
+                    name="password"
+                    minlength="8"
+                    autocomplete="new-password"
+                    required>
+            </label>
+
+            <label class="form-field">
+                <span>Role <abbr title="Required">*</abbr></span>
+                <select name="role" required>
+                    <option value="user"{% if form_data.get('role', 'user') == 'user' %} selected{% endif %}>User</option>
+                    <option value="admin"{% if form_data.get('role') == 'admin' %} selected{% endif %}>Admin</option>
+                </select>
+            </label>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn-primary">Create User</button>
+        </div>
+    </form>
+</section>
+
+<!-- Users List -->
+<section class="panel readings-full-panel">
+    <div class="panel-heading">
+        <div>
+            <p class="eyebrow">ACCOUNTS</p>
+            <h3>Registered Users</h3>
+        </div>
+        <span class="live-label">{{ "● PREVIEW" if preview_mode else "● ACTIVE DIRECTORY" }}</span>
+    </div>
+
+    {% if users %}
+    <div class="readings-table-wrap">
+        <table class="readings-table">
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Created</th>
+                    <th class="text-right">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                <tr>
+                    <td class="reading-inverter">{{ u.username }}</td>
+                    <td><span class="role-badge">{{ u.role|upper }}</span></td>
+                    <td>
+                        {% if u.is_active %}
+                        <span class="status-badge ok">Active</span>
+                        {% else %}
+                        <span class="status-badge offline">Inactive</span>
+                        {% endif %}
+                    </td>
+                    <td class="reading-date">{{ u.created_at }}</td>
+                    <td class="text-right">
+                        {% if current_user and u.id == current_user.id %}
+                        <span class="monthly-note">Current session</span>
+                        {% else %}
+                        <form method="POST" action="{{ url_for('admin_toggle_user', user_id=u.id) }}" class="inline-action-form">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            {% if u.is_active %}
+                            <button type="submit" class="btn-danger btn-sm">Deactivate</button>
+                            {% else %}
+                            <button type="submit" class="btn-secondary btn-sm">Activate</button>
+                            {% endif %}
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-icon">⚑</div>
+        <h4>No users found</h4>
+        <p>Create the first user account above.</p>
+    </div>
+    {% endif %}
+</section>
+
+{% endblock %}

@@ -60,6 +60,7 @@
     </div>
 
     <form method="POST" action="/readings" class="reading-form" id="add-reading-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <div class="form-grid">
             <label class="form-field">
                 <span>Reading Date <abbr title="Required">*</abbr></span>
@@ -90,6 +91,31 @@
                     placeholder="e.g. 24.50"
                     value="{{ form_data.get('output_kwh', '') }}"
                     required>
+            </label>
+
+            <label class="form-field">
+                <span>Region <abbr title="Required">*</abbr></span>
+                <select name="region_id" id="reading-region-select" required>
+                    <option value="">Select a region</option>
+                    {% for reg in regions %}
+                    <option value="{{ reg.id }}"{% if form_data.get('region_id') == (reg.id|string) %} selected{% endif %}>{{ reg.name }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+
+            <label class="form-field">
+                <span>Solar Plant <abbr title="Required">*</abbr></span>
+                <select name="plant_id" id="reading-plant-select" required>
+                    <option value="">Select a plant</option>
+                    {% for plant in plants %}
+                    <option
+                        value="{{ plant.id }}"
+                        data-region-id="{{ plant.region_id }}"
+                        {% if form_data.get('plant_id') == (plant.id|string) %} selected{% endif %}>
+                        {{ plant.name }}
+                    </option>
+                    {% endfor %}
+                </select>
             </label>
 
             <label class="form-field">
@@ -154,7 +180,7 @@
     <div class="panel-heading">
         <div>
             <p class="eyebrow">PRODUCTION LOG</p>
-            <h3>All Readings</h3>
+            <h3>{{ "All Readings" if is_admin else "Your Readings" }}</h3>
         </div>
         <span class="live-label">{{ "● PREVIEW" if preview_mode else "● READ-ONLY" }}</span>
     </div>
@@ -198,6 +224,8 @@
                 <tr>
                     <th>Date</th>
                     <th>Inverter</th>
+                    <th>Region</th>
+                    <th>Plant</th>
                     <th class="text-right">Output</th>
                     <th class="text-right">Ambient</th>
                     <th class="text-right">Module</th>
@@ -208,9 +236,28 @@
             </thead>
             <tbody>
                 {% for r in readings %}
+                {% set is_historical = (r[8] is none) or (r[9] is none) or (r[10] is none) %}
                 <tr>
                     <td class="reading-date">{{ r[0].strftime('%Y-%m-%d') }}</td>
                     <td class="reading-inverter">{{ r[1] }}</td>
+                    <td>
+                        {% if r[11] %}
+                        {{ r[11] }}
+                        {% elif is_admin and is_historical %}
+                        <span class="badge-historical">Historical / Unassigned</span>
+                        {% else %}
+                        —
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if r[12] %}
+                        {{ r[12] }}
+                        {% elif is_admin and is_historical %}
+                        <span class="badge-historical">Historical / Unassigned</span>
+                        {% else %}
+                        —
+                        {% endif %}
+                    </td>
                     <td class="reading-output">{{ "%.2f"|format(r[2]|float) }} <small>kWh</small></td>
                     <td class="reading-num">{{ "%.1f"|format(r[4]|float) if r[4] is not none else "—" }}</td>
                     <td class="reading-num">{{ "%.1f"|format(r[5]|float) if r[5] is not none else "—" }}</td>
@@ -254,12 +301,37 @@
 (function () {
     var form = document.getElementById("add-reading-form");
     var btn = document.getElementById("save-reading-btn");
-    if (!form || !btn) return;
-    form.addEventListener("submit", function () {
-        if (form.checkValidity && !form.checkValidity()) return;
-        btn.disabled = true;
-        btn.textContent = "Saving...";
-    });
+    if (form && btn) {
+        form.addEventListener("submit", function () {
+            if (form.checkValidity && !form.checkValidity()) return;
+            btn.disabled = true;
+            btn.textContent = "Saving...";
+        });
+    }
+
+    var regionSelect = document.getElementById("reading-region-select");
+    var plantSelect = document.getElementById("reading-plant-select");
+    if (regionSelect && plantSelect) {
+        var plantOptions = Array.prototype.slice.call(plantSelect.options).slice(1);
+        function filterPlants() {
+            var selectedRegion = regionSelect.value;
+            var currentPlant = plantSelect.value;
+            var stillValid = false;
+            plantOptions.forEach(function (opt) {
+                var matches = selectedRegion !== "" && opt.getAttribute("data-region-id") === selectedRegion;
+                opt.hidden = !matches;
+                opt.disabled = !matches;
+                if (matches && opt.value === currentPlant) {
+                    stillValid = true;
+                }
+            });
+            if (!stillValid) {
+                plantSelect.value = "";
+            }
+        }
+        regionSelect.addEventListener("change", filterPlants);
+        filterPlants();
+    }
 })();
 </script>
 
