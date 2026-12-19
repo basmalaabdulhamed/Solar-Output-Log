@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solar Tech | Sign In</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<main class="login-page">
+    <section class="panel login-card">
+        <div class="login-brand">
+            <img
+                src="{{ url_for('static', filename='solar-tech-logo.jpg') }}"
+                alt="Solar Tech Logo"
+                class="brand-logo">
+            <div class="brand-text">
+                <h2>SOLAR TECH</h2>
+                <span>ENERGY INTELLIGENCE</span>
+            </div>
+        </div>
+
+        <p class="eyebrow">AUTHENTICATION</p>
+        <h1>Sign in to your account</h1>
+        <p class="login-subtitle">Enter your credentials to access solar production monitoring.</p>
+
+        {% if preview_mode %}
+        <div class="preview-banner" role="status">
+            <strong>PREVIEW MODE</strong> — Local demo accounts: <code>admin</code> / <code>preview-admin</code> or <code>user</code> / <code>preview-user</code>.
+        </div>
+        {% endif %}
+
+        {% if error %}
+        <div class="error-banner" role="alert">
+            <strong>SIGN IN FAILED</strong> — {{ error }}
+        </div>
+        {% endif %}
+
+        <form method="POST" action="{{ url_for('login', next=next_url) if next_url else url_for('login') }}" class="login-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <label class="form-field">
+                <span>Username</span>
+                <input
+                    type="text"
+                    name="username"
+                    autocomplete="username"
+                    value="{{ username }}"
+                    required
+                    autofocus>
+            </label>
+
+            <label class="form-field">
+                <span>Password</span>
+                <input
+                    type="password"
+                    name="password"
+                    autocomplete="current-password"
+                    required>
+            </label>
+
+            <button type="submit" class="btn-primary login-submit">Sign In</button>
+        </form>
+    </section>
+</main>
+
+</body>
+</html>

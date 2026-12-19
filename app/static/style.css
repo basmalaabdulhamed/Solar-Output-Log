@@ -898,6 +898,10 @@ nav {
     margin-bottom: 24px;
 }
 
+.plant-highlights {
+    margin-bottom: 20px;
+}
+
 .share-cell {
     min-width: 140px;
 }
@@ -1036,6 +1040,173 @@ nav {
     display: block;
     font-size: 11px;
     color: var(--muted);
+}
+
+.user-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.user-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.user-meta strong {
+    font-size: 12px;
+    color: var(--text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.role-badge {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    color: var(--green);
+    background: var(--card-light);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 3px 8px;
+}
+
+.logout-btn {
+    width: 100%;
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-size: 11px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.logout-btn:hover {
+    background: var(--card-light);
+    color: var(--text);
+}
+
+.mobile-logout-form {
+    display: inline-flex;
+    margin: 0;
+}
+
+.mobile-logout-btn {
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.login-page {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+}
+
+.login-card {
+    max-width: 420px;
+    width: 100%;
+    padding: 32px;
+}
+
+.login-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.login-brand h2 {
+    font-size: 16px;
+    font-weight: 800;
+    margin: 0 0 4px;
+    letter-spacing: 2.2px;
+    text-transform: uppercase;
+}
+
+.login-brand span {
+    display: block;
+    font-size: 9px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+}
+
+.login-card h1 {
+    margin: 8px 0 8px;
+    font-size: 24px;
+}
+
+.login-subtitle {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.5;
+    margin: 0 0 20px;
+}
+
+.login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.login-submit {
+    width: 100%;
+    margin-top: 6px;
+    padding: 12px 18px;
+}
+
+.menu-label-sub {
+    margin-top: 18px;
+    margin-bottom: 6px;
+}
+
+.inline-action-form {
+    display: inline-block;
+    margin: 0;
+}
+
+.btn-sm {
+    padding: 6px 12px;
+    font-size: 11px;
+    border-radius: 8px;
+}
+
+.btn-danger {
+    background: rgba(240, 128, 128, 0.12);
+    color: #f4a4a4;
+    border: 1px solid rgba(240, 128, 128, 0.35);
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.btn-danger:hover {
+    background: rgba(240, 128, 128, 0.22);
+}
+
+.badge-historical {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--muted);
+    background: var(--bg);
+    border: 1px dashed var(--border);
+    border-radius: 999px;
+    padding: 3px 8px;
+    white-space: nowrap;
 }
 
 .page-footer {

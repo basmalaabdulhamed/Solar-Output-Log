@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% set active_page = "admin_regions" %}
+
+{% block page_title %}Manage Regions{% endblock %}
+
+{% block header %}
+<header class="topbar">
+    <div>
+        <p class="eyebrow">SHARED DIRECTORY / REGIONS</p>
+        <h1>Regions</h1>
+        <p class="subtitle">Browse and add geographic regions for solar plants.</p>
+    </div>
+    <div class="date-chip">{{ regions|length }} {{ "Region" if regions|length == 1 else "Regions" }}</div>
+</header>
+{% endblock %}
+
+{% block content %}
+
+{% if success_message %}
+<div class="success-banner" role="status">
+    <strong>SUCCESS</strong> — {{ success_message }}
+</div>
+{% endif %}
+
+{% if form_errors %}
+<div class="error-banner" role="alert">
+    <strong>PLEASE FIX THE FOLLOWING:</strong>
+    <ul class="error-list">
+        {% for err in form_errors %}
+        <li>{{ err }}</li>
+        {% endfor %}
+    </ul>
+</div>
+{% endif %}
+
+<!-- Create Region Form -->
+<section class="panel form-panel">
+    <div class="panel-heading">
+        <div>
+            <p class="eyebrow">NEW REGION</p>
+            <h3>Add Region</h3>
+        </div>
+        <span class="period-chip">Shared Resource</span>
+    </div>
+
+    <form method="POST" action="{{ url_for('admin_regions') }}" class="reading-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="form-grid">
+            <label class="form-field form-field-wide">
+                <span>Region Name <abbr title="Required">*</abbr></span>
+                <input
+                    type="text"
+                    name="name"
+                    maxlength="100"
+                    placeholder="e.g. Upper Egypt"
+                    value="{{ form_data.get('name', '') }}"
+                    required>
+            </label>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn-primary">Add Region</button>
+        </div>
+    </form>
+</section>
+
+<!-- Regions List -->
+<section class="panel readings-full-panel">
+    <div class="panel-heading">
+        <div>
+            <p class="eyebrow">DIRECTORY</p>
+            <h3>Configured Regions</h3>
+        </div>
+        <span class="live-label">{{ "● PREVIEW" if preview_mode else "● LIVE" }}</span>
+    </div>
+
+    {% if regions %}
+    <div class="readings-table-wrap">
+        <table class="readings-table">
+            <thead>
+                <tr>
+                    <th>Region Name</th>
+                    <th class="text-right">Plants</th>
+                    <th>Created</th>
+                    {% if current_user and current_user.role == 'admin' %}
+                    <th class="text-right">Action</th>
+                    {% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in regions %}
+                <tr>
+                    <td class="reading-inverter">{{ r.name }}</td>
+                    <td class="reading-num">{{ r.plant_count }}</td>
+                    <td class="reading-date">{{ r.created_at }}</td>
+                    {% if current_user and current_user.role == 'admin' %}
+                    <td class="text-right">
+                        <form method="POST" action="{{ url_for('admin_delete_region', region_id=r.id) }}" class="inline-action-form">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn-danger btn-sm">Delete</button>
+                        </form>
+                    </td>
+                    {% endif %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-icon">◈</div>
+        <h4>No regions configured</h4>
+        <p>Add a region above to begin organizing solar plants.</p>
+    </div>
+    {% endif %}
+</section>
+
+{% endblock %}

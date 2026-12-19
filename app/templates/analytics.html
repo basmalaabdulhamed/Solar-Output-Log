@@ -153,6 +153,227 @@
 
 </section>
 
+<!-- Historical / Unassigned vs. Assigned Breakdown -->
+<section class="panel monthly-summary">
+    <div class="panel-heading">
+        <div>
+            <p class="eyebrow">DATA ATTRIBUTION</p>
+            <h3>Assigned vs. Historical / Unassigned</h3>
+        </div>
+        <span class="period-chip">All Readings Included</span>
+    </div>
+
+    <div class="monthly-grid">
+        <div class="monthly-metric">
+            <span class="monthly-label">Assigned to Region &amp; Plant</span>
+            <strong>{{ "%.2f"|format(unassigned_summary.assigned_output|float) }} <small>kWh</small></strong>
+            <span class="monthly-note">{{ unassigned_summary.assigned_count }} {{ "reading" if unassigned_summary.assigned_count == 1 else "readings" }}</span>
+        </div>
+
+        <div class="monthly-metric">
+            <span class="monthly-label">Historical / Unassigned</span>
+            <strong>{{ "%.2f"|format(unassigned_summary.total_output|float) }} <small>kWh</small></strong>
+            <span class="monthly-note">{{ unassigned_summary.reading_count }} {{ "reading" if unassigned_summary.reading_count == 1 else "readings" }} (NULL region/plant)</span>
+        </div>
+
+        <div class="monthly-metric">
+            <span class="monthly-label">Overall Total Output</span>
+            <strong>{{ "%.2f"|format(unassigned_summary.overall_output|float) }} <small>kWh</small></strong>
+            <span class="monthly-note">Combined assigned + historical</span>
+        </div>
+    </div>
+</section>
+
+<!-- Regional Analytics -->
+<section class="content-grid analytics-grid">
+    <div class="panel chart-panel">
+        <div class="panel-heading">
+            <div>
+                <p class="eyebrow">REGIONAL COMPARISON</p>
+                <h3>Output by Region</h3>
+            </div>
+            <span class="period-chip">{{ region_stats|length }} {{ "Region" if region_stats|length == 1 else "Regions" }}</span>
+        </div>
+
+        {% if region_chart %}
+        <div class="chart-placeholder">
+            <div class="chart-columns">
+                {% for item in region_chart %}
+                <div class="chart-col" title="{{ item.label }}: {{ '%.2f'|format(item.value|float) }} kWh">
+                    <span class="bar-value">{{ "%.1f"|format(item.value|float) }}</span>
+                    <div class="bar-track">
+                        <div
+                            class="bar-fill{% if loop.first and item.value > 0 %} highlight-bar{% endif %}"
+                            style="height: {{ item.height }}%;">
+                        </div>
+                    </div>
+                    <span class="bar-day">{{ item.label }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        <p class="chart-note">Total assigned energy output per region in kWh (regions with zero readings shown as 0.0).</p>
+        {% else %}
+        <div class="empty-state monthly-empty">
+            <h4>No regions configured</h4>
+            <p>Add regions under Admin → Regions to compare regional output.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="panel">
+        <div class="panel-heading">
+            <div>
+                <p class="eyebrow">REGIONAL TABLE</p>
+                <h3>Regional Performance</h3>
+            </div>
+            <span class="live-label">{{ "● PREVIEW" if preview_mode else "● VERIFIED" }}</span>
+        </div>
+
+        {% if region_stats %}
+        <div class="readings-table-wrap">
+            <table class="readings-table">
+                <thead>
+                    <tr>
+                        <th>Region</th>
+                        <th class="text-right">Plants</th>
+                        <th class="text-right">Readings</th>
+                        <th class="text-right">Avg / Reading</th>
+                        <th class="text-right">Total Output</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for reg in region_stats %}
+                    <tr>
+                        <td class="reading-inverter">{{ reg.name }}</td>
+                        <td class="reading-num">{{ reg.plant_count }}</td>
+                        <td class="reading-num">{{ reg.reading_count }}</td>
+                        <td class="reading-num">
+                            {% if reg.reading_count > 0 %}
+                            {{ "%.2f"|format(reg.avg_per_reading|float) }} <small>kWh</small>
+                            {% else %}
+                            —
+                            {% endif %}
+                        </td>
+                        <td class="reading-output">{{ "%.2f"|format(reg.total_output|float) }} <small>kWh</small></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state monthly-empty">
+            <h4>No regions configured</h4>
+            <p>Regional metrics appear once regions are created.</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Plant-Level Analytics -->
+<section class="panel inverter-panel">
+    <div class="panel-heading">
+        <div>
+            <p class="eyebrow">PLANT COMPARISON</p>
+            <h3>Solar Plant Analytics</h3>
+        </div>
+        <span class="period-chip">{{ plant_stats|length }} {{ "Plant" if plant_stats|length == 1 else "Plants" }}</span>
+    </div>
+
+    <div class="monthly-grid plant-highlights">
+        <div class="monthly-metric">
+            <span class="monthly-label">Highest-Output Plant</span>
+            {% if highest_plant %}
+            <strong>{{ "%.2f"|format(highest_plant.total_output|float) }} <small>kWh</small></strong>
+            <span class="monthly-note">{{ highest_plant.name }} ({{ highest_plant.region_name }})</span>
+            {% else %}
+            <strong>—</strong>
+            <span class="monthly-note">No plant readings in range</span>
+            {% endif %}
+        </div>
+
+        <div class="monthly-metric">
+            <span class="monthly-label">Lowest-Output Plant (Active)</span>
+            {% if lowest_plant %}
+            <strong>{{ "%.2f"|format(lowest_plant.total_output|float) }} <small>kWh</small></strong>
+            <span class="monthly-note">{{ lowest_plant.name }} ({{ lowest_plant.region_name }})</span>
+            {% else %}
+            <strong>—</strong>
+            <span class="monthly-note">No plant readings in range</span>
+            {% endif %}
+        </div>
+
+        <div class="monthly-metric">
+            <span class="monthly-label">Unassigned Readings</span>
+            <strong>{{ unassigned_summary.reading_count }}</strong>
+            <span class="monthly-note">{{ "%.2f"|format(unassigned_summary.total_output|float) }} kWh excluded from plant ranking</span>
+        </div>
+    </div>
+
+    {% if plant_chart %}
+    <div class="chart-placeholder">
+        <div class="chart-columns">
+            {% for item in plant_chart %}
+            <div class="chart-col" title="{{ item.label }}: {{ '%.2f'|format(item.value|float) }} kWh">
+                <span class="bar-value">{{ "%.1f"|format(item.value|float) }}</span>
+                <div class="bar-track">
+                    <div
+                        class="bar-fill{% if loop.first and item.value > 0 %} highlight-bar{% endif %}"
+                        style="height: {{ item.height }}%;">
+                    </div>
+                </div>
+                <span class="bar-day">{{ item.label }}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    {% if plant_stats %}
+    <div class="readings-table-wrap">
+        <table class="readings-table">
+            <thead>
+                <tr>
+                    <th>Plant</th>
+                    <th>Region</th>
+                    <th class="text-right">Readings</th>
+                    <th class="text-right">Avg / Reading</th>
+                    <th class="text-right">Total Output</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for plant in plant_stats %}
+                <tr>
+                    <td class="reading-inverter">{{ plant.name }}</td>
+                    <td><span class="role-badge">{{ plant.region_name }}</span></td>
+                    <td class="reading-num">{{ plant.reading_count }}</td>
+                    <td class="reading-num">
+                        {% if plant.reading_count > 0 %}
+                        {{ "%.2f"|format(plant.avg_per_reading|float) }} <small>kWh</small>
+                        {% else %}
+                        —
+                        {% endif %}
+                    </td>
+                    <td class="reading-output">
+                        {% if plant.reading_count > 0 %}
+                        {{ "%.2f"|format(plant.total_output|float) }} <small>kWh</small>
+                        {% else %}
+                        <span class="monthly-note">No readings</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state monthly-empty">
+        <h4>No solar plants configured</h4>
+        <p>Add plants under Admin → Plants to compare station performance.</p>
+    </div>
+    {% endif %}
+</section>
+
 <!-- Inverter Performance -->
 <section class="panel inverter-panel">
     <div class="panel-heading">
